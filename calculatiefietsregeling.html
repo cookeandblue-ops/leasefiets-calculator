@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Leasefiets Calculator – index_v11</title>
+<style>
+:root{--brand:#175DDC;--bg:#f7f9fc;--card:#fff;--muted:#6b7280;--danger:#DC2626}
+html,body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:#111}
+.wrap{max-width:1100px;margin:24px auto;padding:0 16px}
+.card{background:var(--card);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:20px;margin-bottom:16px}
+h1{font-size:1.6rem;margin:0 0 8px}
+h2{font-size:1.2rem;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.col-3{grid-column:span 3}
+.col-4{grid-column:span 4}
+.col-6{grid-column:span 6}
+.col-12{grid-column:span 12}
+label{display:block;font-weight:600;margin:6px 0}
+input{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:1rem}
+.badge{display:inline-block;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;background:#fafbff;font-weight:600}
+.badge .muted{font-weight:500;color:var(--muted)}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer}
+.rowline{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:8px;padding:10px;border:1px dashed #e5e7eb;border-radius:10px;background:#fafbff;margin:6px 0}
+.rowline strong{font-weight:700}
+.kpi{display:flex;justify-content:space-between;align-items:center;border:1px solid #e5e7eb;border-radius:12px;padding:12px 16px;margin:8px 0;background:#fff}
+.kpi .v{font-size:1.1rem;font-weight:700}
+.tag{font-size:.85rem;color:#6b7280}
+.pos{color:#16a34a}.neg{color:#DC2626}.neu{color:inherit}
+@media(max-width:760px){.col-3,.col-4,.col-6{grid-column:span 12}.rowline{grid-template-columns:1fr 1fr}}
+input{padding:8px 10px} label{font-size:0.95rem} .grid > [class^="col-"]{min-width:0} *{box-sizing:border-box} .invoer{gap:8px} </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card"><h1>Leasefiets Calculator</h1><div class="tag">Uitgebreide maandtabel + correcte bruto/netto-regeling (v11)</div></div>
+
+  <div class="card"><h2>Vaste parameters</h2>
+    <div class="grid invoer">
+      <div class="col-3"><span class="badge"><span class="muted">Werkgeversbijdrage</span> · € 50,00</span></div>
+      <div class="col-3"><span class="badge"><span class="muted">Leasefactor / maand</span> · 0,037</span></div>
+      <div class="col-3"><span class="badge"><span class="muted">Looptijd</span> · 36 mnd</span></div>
+      <div class="col-3"><span class="badge"><span class="muted">Overname%</span> · 22,3%</span></div>
+      <div class="col-3"><span class="badge"><span class="muted">Vergoeding/km</span> · €0,23</span></div>
+      <div class="col-3"><span class="badge"><span class="muted">Bijtelling</span> · 7%</span></div>
+      <div class="col-3"><span class="badge"><span class="muted">Bruto/Netto fiets</span> · max €2.000 uit bruto</span></div>
+      <div class="col-6"><span class="badge"><span class="muted">Belastingtarief (schijven 2026)</span> · 35,75% / 37,56% / 49,50%</span></div>
+      <div class="col-3"><span class="badge"><span class="muted">Effectief tarief (zonder lease)</span> · <span id="p_effZ">–</span></span></div>
+      <div class="col-3"><span class="badge"><span class="muted">Effectief tarief (met lease)</span> · <span id="p_effM">–</span></span></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>Invoer</h2>
+    <div class="grid">
+      <div class="col-3"><label>Bruto maandsalaris (€)</label><input id="bruto" type="number" value="3400"></div>
+      <div class="col-3"><label>Prijs fiets (€)</label><input id="prijs" type="number" value="3500"></div>
+      <div class="col-3"><label>Enkele reis woon‑werk (km)</label><input id="afstand" type="number" value="11"></div>
+      <div class="col-3"><label>Kantoordagen / maand</label><input id="dagenMaand" type="number" value="12"></div>
+      <div class="col-3" style="display:flex;align-items:end"><button id="calc" class="btn">Bereken</button></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>Resultaten per maand</h2>
+    <div class="rowline"><div></div><div><strong>Zonder lease</strong></div><div><strong>Met lease</strong></div><div><strong>Bruto/Netto</strong></div></div>
+    <div class="rowline"><div>Bruto maandsalaris</div><div id="z_bruto">–</div><div id="m_brutoOrig">–</div><div id="b_bruto">–</div></div>
+    <div class="rowline"><div>Werkgeversbijdrage</div><div>–</div><div id="m_wgBijdr">–</div><div>–</div></div>
+    <div class="rowline"><div>7% bijtelling (maand)</div><div>–</div><div id="m_bijtellMaand">–</div><div>–</div></div>
+    <div class="rowline"><div>Leaseprijs (all‑in)</div><div>–</div><div id="m_leaseprijs">–</div><div>–</div></div>
+    <div class="rowline"><div><strong>Nieuw brutoloon voor belasting</strong></div><div id="z_bruto2">–</div><div id="m_brutoNieuw">–</div><div id="b_brutoNieuw">–</div></div>
+    <div class="rowline"><div>Belastingafdracht</div><div id="z_belast">–</div><div id="m_belast">–</div><div id="b_belast">–</div></div>
+    <div class="rowline"><div>7% bijtelling (aftrek, niet‑cash)</div><div>–</div><div id="m_bijtellAftrek">–</div><div>–</div></div>
+    <div class="rowline"><div>Woon/werk declaraties</div><div id="z_ww">–</div><div id="m_ww">–</div><div id="b_ww">–</div></div>
+    <div class="rowline"><div><strong>Nettoloon</strong></div><div id="z_netto">–</div><div id="m_netto">–</div><div id="b_netto">–</div></div>
+    <div class="note">De bruto/netto‑regeling is een <strong>eenmalig</strong> voordeel (niet uitgesmeerd over maanden). De B/N‑kolom toont reguliere maandwaarden.</div>
+    <div class="kpi"><div><strong>Netto verschil per maand</strong></div><div class="v" id="kpiKosten">–</div></div>
+  </div>
+
+  <div class="card"><h2>Totale kosten over de looptijd</h2>
+    <div class="rowline"><div></div><div><strong>Zonder lease</strong></div><div><strong>Met lease</strong></div><div><strong>Bruto/Netto</strong></div></div>
+    <div class="rowline"><div>Fiets / totaal netto kosten over looptijd</div><div id="z_fietsTotaal">–</div><div id="m_fietsTotaal">–</div><div id="b_fietsTotaal">–</div></div>
+    <div class="rowline"><div>Service & verzekering (privé‑aanschaf)</div><div id="z_service">–</div><div id="m_service">–</div><div id="b_service">–</div></div>
+    <div class="rowline"><div>Voorbeeld overnameprijs na looptijd</div><div>–</div><div id="m_overname">–</div><div>–</div></div>
+    <div class="rowline"><div>Woon/werk declaraties (aftrek, looptijd)</div><div id="z_wwTotaal">–</div><div id="m_wwTotaal">–</div><div id="b_wwTotaal">–</div></div><div class="rowline"><div><strong>Totale kosten incl. service/verzekering</strong></div><div id="z_totaal">–</div><div id="m_totaal">–</div><div id="b_totaal">–</div></div>
+    <div class="kpi"><div><strong>Besparing lease t.o.v. privé</strong></div><div class="v" id="kpiBesparing">–</div></div>
+    <div class="kpi"><div><strong>Eenmalig B/N voordeel</strong></div><div class="v" id="kpiBNVoordeel">–</div></div>
+  </div>
+</div>
+
+<script>
+const fmt = n=>n.toLocaleString('nl-NL',{style:'currency',currency:'EUR'});
+const fmtPerc=p=> (isFinite(p)? (p*100).toFixed(1).replace('.',',')+'%' :'–');
+const P_WG_BIJDR=50, P_FACTOR=0.037, P_LOOPT=36, P_OVERNAME=0.223, P_KM=0.23, P_BIJT=0.07;
+const BN_CAP=2000;
+const S1=38883,S2=78426,T1=0.3575,T2=0.3756,T3=0.495;
+function belastingJaar(y){y=Math.max(0,y); if(y<=S1) return y*T1; if(y<=S2) return S1*T1+(y-S1)*T2; return S1*T1+(S2-S1)*T2+(y-S2)*T3;}
+function belastingMaand(m){return belastingJaar(m*12)/12;}
+function calcBN(brutoMaand, prijs){ const jaarBruto=brutoMaand*12; const inzet=Math.min(BN_CAP, prijs); const jaarNa=jaarBruto - inzet; return belastingJaar(jaarBruto)-belastingJaar(jaarNa); }
+function setKpiColor(el, val){ el.classList.remove('neg','pos','neu'); el.classList.add(val>0?'pos':val<0?'neg':'neu'); }
+
+function calc(){
+  const bruto=Number(document.getElementById('bruto').value)||0;
+  const prijs=Number(document.getElementById('prijs').value)||0;
+  const afstand=Number(document.getElementById('afstand').value)||0;
+  const dagen=Number(document.getElementById('dagenMaand').value)||0;
+
+  const bijtell=(P_BIJT*prijs)/12;
+  const lease= prijs*P_FACTOR;
+
+  // Zonder lease (maand)
+  const z_bruto=bruto;
+  const z_belast=-belastingMaand(bruto);
+  const z_ww=P_KM*afstand*2*dagen;
+  const z_netto=z_bruto+z_belast+z_ww;
+
+  // Met lease (maand)
+  const m_wgBijdr=P_WG_BIJDR;
+  const m_bijtellMaand=bijtell;
+  const m_leaseprijs=-lease;
+  const m_brutoNieuw= bruto + m_wgBijdr + m_leaseprijs + m_bijtellMaand;
+  const m_belast=-belastingMaand(m_brutoNieuw);
+  const m_bijtellAftrek=-m_bijtellMaand;
+  const m_ww=0;
+  const m_netto=m_brutoNieuw+m_belast+m_bijtellAftrek+m_ww;
+
+  const maandVerschil = z_netto - m_netto;
+
+  // Lease-effect voor looptijd EXCLUSIEF woon/werk-declaraties
+  const z_netto_noWW = z_bruto + z_belast;
+  const m_netto_noWW = m_brutoNieuw + m_belast + m_bijtellAftrek;
+  const maandVerschilNoWW = z_netto_noWW - m_netto_noWW;
+
+  // Bruto/Netto voordeel (eenmalig)
+  const bn_voordeel=calcBN(bruto,prijs);
+
+  // Totale kosten over looptijd
+  // WW per maand en totaal
+  const wwMaand=P_KM*afstand*2*dagen;
+  const wwTotaal=wwMaand*P_LOOPT;
+
+  // Fiets/service/overname
+  const z_fietsTotaal = prijs;
+  const b_fietsTotaal = (prijs - bn_voordeel);
+  const m_fietsTotaal = maandVerschilNoWW * P_LOOPT; // excl. WW -> km-onafhankelijk
+
+  const z_service = 840; const m_service = 0; const b_service = 840;
+  const m_overname = P_OVERNAME*prijs;
+
+  // WW aftrek toepassen bij Z & B, niet bij M
+  const z_totaal= z_fietsTotaal + z_service - wwTotaal;
+  const m_totaal= m_fietsTotaal + m_service + m_overname;
+  const b_totaal= b_fietsTotaal + b_service - wwTotaal;
+
+  const besparing= z_totaal - m_totaal;
+
+  // Effectieve tarieven
+  const effZ = z_bruto>0 ? (-z_belast*12)/(z_bruto*12) : 0;
+  const m_brutoNieuw_pos = m_brutoNieuw>0 ? m_brutoNieuw : 0.00001;
+  const effM = (-m_belast*12)/(m_brutoNieuw_pos*12);
+  document.getElementById('p_effZ').textContent=fmtPerc(effZ);
+  document.getElementById('p_effM').textContent=fmtPerc(effM);
+
+  // UI vullen (maand)
+  document.getElementById('z_bruto').textContent=fmt(z_bruto);
+  document.getElementById('m_brutoOrig').textContent=fmt(bruto);
+  document.getElementById('b_bruto').textContent=fmt(bruto);
+  document.getElementById('m_wgBijdr').textContent=fmt(m_wgBijdr);
+  document.getElementById('m_bijtellMaand').textContent=fmt(m_bijtellMaand);
+  document.getElementById('m_leaseprijs').textContent=fmt(m_leaseprijs);
+  document.getElementById('z_bruto2').textContent=fmt(z_bruto);
+  document.getElementById('m_brutoNieuw').textContent=fmt(m_brutoNieuw);
+  document.getElementById('b_brutoNieuw').textContent=fmt(bruto);
+  document.getElementById('z_belast').textContent=fmt(z_belast);
+  document.getElementById('m_belast').textContent=fmt(m_belast);
+  document.getElementById('b_belast').textContent=fmt(-belastingMaand(bruto));
+  document.getElementById('m_bijtellAftrek').textContent=fmt(m_bijtellAftrek);
+  document.getElementById('z_ww').textContent=fmt(z_ww);
+  document.getElementById('m_ww').textContent=fmt(m_ww);
+  document.getElementById('b_ww').textContent=fmt(z_ww);
+  document.getElementById('z_netto').textContent=fmt(z_netto);
+  document.getElementById('m_netto').textContent=fmt(m_netto);
+  document.getElementById('b_netto').textContent=fmt(bruto - belastingMaand(bruto)+z_ww);
+  document.getElementById('kpiKosten').textContent=fmt(maandVerschil);
+
+  // UI vullen (looptijd)
+  document.getElementById('z_fietsTotaal').textContent=fmt(z_fietsTotaal);
+  document.getElementById('m_fietsTotaal').textContent=fmt(m_fietsTotaal);
+  document.getElementById('b_fietsTotaal').textContent=fmt(b_fietsTotaal);
+  document.getElementById('z_service').textContent=fmt(z_service);
+  document.getElementById('m_service').textContent=fmt(m_service);
+  document.getElementById('b_service').textContent=fmt(b_service);
+  document.getElementById('m_overname').textContent=fmt(m_overname);
+  document.getElementById('z_totaal').textContent=fmt(z_totaal);
+  document.getElementById('m_totaal').textContent=fmt(m_totaal);
+  document.getElementById('b_totaal').textContent=fmt(b_totaal);
+  // nieuwe WW-totaal rij
+  const elZWWT = document.getElementById('z_wwTotaal');
+  if(elZWWT){
+    document.getElementById('z_wwTotaal').textContent=fmt(-wwTotaal);
+    document.getElementById('m_wwTotaal').textContent=fmt(0);
+    document.getElementById('b_wwTotaal').textContent=fmt(-wwTotaal);
+  }
+
+  // KPI kleuren
+  const kpiBN=document.getElementById('kpiBNVoordeel');
+  const kpiBes=document.getElementById('kpiBesparing');
+  kpiBN.textContent=fmt(bn_voordeel); setKpiColor(kpiBN, bn_voordeel);
+  kpiBes.textContent=fmt(besparing); setKpiColor(kpiBes, besparing);
+}
+document.getElementById('calc').addEventListener('click', calc);
+calc();
+</script>
+</body>
+</html>
